@@ -142,3 +142,4 @@ nav button{position:relative}nav [aria-current]::before{content:"";position:abso
 @keyframes abre-b{to{transform:rotate(43.8deg) translateY(110vmax)}}
 @keyframes sale-a{to{transform:translate(76vmax,-79vmax)}}
 @keyframes sale-b{to{transform:translate(-76vmax,79vmax)}}
+.firma{margin-top:44px;display:flex;justify-content:center}.firma img{width:92px;height:auto;opacity:.75}
