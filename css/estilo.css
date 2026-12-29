@@ -108,3 +108,4 @@ select{height:44px;border-radius:10px;border:0;background:var(--card);padding:0 
 #aviso.si{opacity:1}
 a{color:#4aa3ff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.demo i+i{clip-path:inset(0 0 0 50%)}}
+.nota{height:40px;font-size:15px;background:var(--sup)}

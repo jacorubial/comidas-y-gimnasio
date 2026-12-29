@@ -1,5 +1,5 @@
 // Generado por herramientas/armar.py
-const FILAS={"pec": 17, "tri": 15, "hom": 16, "bic": 15, "ant": 12, "cue": 7, "dor": 14, "sup": 13, "tra": 13, "baj": 12, "abd": 17, "cua": 15, "isq": 13, "glu": 12, "abu": 5, "adu": 12, "pan": 13, "car": 8, "ent": 13};
+const FILAS={"pec": 18, "tri": 15, "hom": 17, "bic": 15, "ant": 12, "cue": 7, "dor": 14, "sup": 13, "tra": 13, "baj": 12, "abd": 17, "cua": 15, "isq": 13, "glu": 12, "abu": 5, "adu": 12, "pan": 13, "car": 8, "ent": 13};
 const EJERCICIOS=[
 {"id": "Barbell_Bench_Press_-_Medium_Grip", "n": "Press de banca con barra", "m": "pec", "s": ["tri", "hom"], "t": "p", "d": "Acostate con los pies firmes y las escápulas juntas. Bajá la barra al medio del pecho y empujá hasta extender los brazos.", "e": "Barra", "f": 0},
 {"id": "Barbell_Incline_Bench_Press_-_Medium_Grip", "n": "Press inclinado con barra", "m": "pec", "s": ["hom", "tri"], "t": "p", "d": "Banco a 30-45°. Bajá la barra a la parte alta del pecho y empujá sin despegar la espalda.", "e": "Barra", "f": 1},
@@ -18,6 +18,7 @@ const EJERCICIOS=[
 {"id": "Pushups", "n": "Flexiones de brazos", "m": "pec", "s": ["tri", "hom"], "t": "r", "d": "Cuerpo recto de cabeza a talones. Bajá el pecho casi al piso y empujá.", "e": "Peso corporal", "f": 14},
 {"id": "Push-Up_Wide", "n": "Flexiones abiertas", "m": "pec", "s": ["hom"], "t": "r", "d": "Manos más abiertas que los hombros. Bajá controlado sin hundir la cadera.", "e": "Peso corporal", "f": 15},
 {"id": "Straight-Arm_Dumbbell_Pullover", "n": "Pullover con mancuerna", "m": "pec", "s": ["dor"], "t": "p", "d": "Acostado con la mancuerna sobre el pecho. Llevala atrás de la cabeza con brazos casi rectos y volvé.", "e": "Mancuernas", "f": 16},
+{"id": "Smith_Machine_Incline_Bench_Press", "n": "Press inclinado en Smith", "m": "pec", "s": ["hom", "tri"], "t": "p", "d": "Banco a 30-45°, con la barra alineada a la parte alta del pecho. Bajá controlando y empujá.", "e": "Máquina", "f": 17},
 {"id": "Triceps_Pushdown", "n": "Extensión en polea con barra", "m": "tri", "s": [], "t": "p", "d": "Codos pegados al cuerpo. Bajá la barra hasta extender del todo y subí solo hasta 90°.", "e": "Polea", "f": 0},
 {"id": "Triceps_Pushdown_-_Rope_Attachment", "n": "Extensión en polea con soga", "m": "tri", "s": [], "t": "p", "d": "Bajá la soga y separá las puntas al final. Los codos no se mueven.", "e": "Polea", "f": 1},
 {"id": "Reverse_Grip_Triceps_Pushdown", "n": "Extensión en polea agarre inverso", "m": "tri", "s": [], "t": "p", "d": "Palmas hacia arriba y codos quietos. Extendé hasta abajo y volvé despacio.", "e": "Polea", "f": 2},
@@ -49,6 +50,7 @@ const EJERCICIOS=[
 {"id": "Reverse_Machine_Flyes", "n": "Aperturas inversas en máquina", "m": "hom", "s": ["sup"], "t": "p", "d": "Pecho contra el respaldo. Abrí los brazos hacia atrás sin encoger los hombros.", "e": "Máquina", "f": 13},
 {"id": "Face_Pull", "n": "Face pull en polea", "m": "hom", "s": ["tra", "sup"], "t": "p", "d": "Polea a la altura de la cara. Tirá la soga hacia la frente separando las manos.", "e": "Polea", "f": 14},
 {"id": "Upright_Barbell_Row", "n": "Remo al mentón", "m": "hom", "s": ["tra"], "t": "p", "d": "Subí la barra pegada al cuerpo hasta el pecho, con los codos por encima de las manos.", "e": "Barra", "f": 15},
+{"id": "Standing_Low-Pulley_Deltoid_Raise", "n": "Elevación lateral a un brazo en polea", "m": "hom", "s": [], "t": "p", "d": "Polea baja del lado contrario. Subí el brazo al costado hasta la altura del hombro y bajá lento.", "e": "Polea", "f": 16},
 {"id": "Barbell_Curl", "n": "Curl con barra", "m": "bic", "s": ["ant"], "t": "p", "d": "De pie, codos pegados al cuerpo. Subí la barra sin balancear la espalda y bajá lento.", "e": "Barra", "f": 0},
 {"id": "EZ-Bar_Curl", "n": "Curl con barra EZ", "m": "bic", "s": ["ant"], "t": "p", "d": "La barra EZ cuida las muñecas. Subí hasta contraer y bajá en 2-3 segundos.", "e": "Barra EZ", "f": 1},
 {"id": "Dumbbell_Bicep_Curl", "n": "Curl con mancuernas", "m": "bic", "s": ["ant"], "t": "p", "d": "Subí las dos mancuernas a la vez girando las palmas hacia arriba.", "e": "Mancuernas", "f": 2},
@@ -64,6 +66,7 @@ const EJERCICIOS=[
 {"id": "High_Cable_Curls", "n": "Curl en polea alta doble", "m": "bic", "s": [], "t": "p", "d": "Brazos en cruz a la altura del hombro. Flexioná llevando las manos hacia las orejas.", "e": "Polea", "f": 12},
 {"id": "Spider_Curl", "n": "Curl araña", "m": "bic", "s": [], "t": "p", "d": "Pecho apoyado en el banco, brazos colgando verticales. Subí sin mover los hombros.", "e": "Barra EZ", "f": 13},
 {"id": "Zottman_Curl", "n": "Curl Zottman", "m": "bic", "s": ["ant"], "t": "p", "d": "Subí con palmas arriba, girá y bajá lento con palmas abajo.", "e": "Mancuernas", "f": 14},
+{"id": "x-curl-camarero", "n": "Curl de camarero con mancuerna", "m": "bic", "s": ["ant"], "t": "p", "d": "Sostené una mancuerna vertical desde abajo del disco, con las dos palmas hacia arriba. Subí con los codos pegados al cuerpo y sin inclinar la mancuerna.", "e": "Mancuernas"},
 {"id": "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench", "n": "Curl de muñeca con barra", "m": "ant", "s": [], "t": "p", "d": "Antebrazos en el banco, palmas arriba. Dejá bajar la barra y subí solo con las muñecas.", "e": "Barra", "f": 0},
 {"id": "Palms-Down_Wrist_Curl_Over_A_Bench", "n": "Curl de muñeca inverso con barra", "m": "ant", "s": [], "t": "p", "d": "Antebrazos en el banco, palmas abajo. Subí el dorso de la mano y bajá lento.", "e": "Barra", "f": 1},
 {"id": "Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench", "n": "Curl de muñeca con mancuernas", "m": "ant", "s": [], "t": "p", "d": "Palmas arriba y antebrazos apoyados. Movimiento corto y controlado.", "e": "Mancuernas", "f": 2},

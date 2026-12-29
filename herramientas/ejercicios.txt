@@ -16,6 +16,7 @@ Dips_-_Chest_Version|Fondos para pecho|tri|r|Incliná el torso hacia adelante y 
 Pushups|Flexiones de brazos|tri,hom|r|Cuerpo recto de cabeza a talones. Bajá el pecho casi al piso y empujá.
 Push-Up_Wide|Flexiones abiertas|hom|r|Manos más abiertas que los hombros. Bajá controlado sin hundir la cadera.
 Straight-Arm_Dumbbell_Pullover|Pullover con mancuerna|dor||Acostado con la mancuerna sobre el pecho. Llevala atrás de la cabeza con brazos casi rectos y volvé.
+Smith_Machine_Incline_Bench_Press|Press inclinado en Smith|hom,tri||Banco a 30-45°, con la barra alineada a la parte alta del pecho. Bajá controlando y empujá.
 @tri
 Triceps_Pushdown|Extensión en polea con barra|||Codos pegados al cuerpo. Bajá la barra hasta extender del todo y subí solo hasta 90°.
 Triceps_Pushdown_-_Rope_Attachment|Extensión en polea con soga|||Bajá la soga y separá las puntas al final. Los codos no se mueven.
@@ -49,6 +50,7 @@ Seated_Bent-Over_Rear_Delt_Raise|Pájaros sentado (deltoide posterior)|sup||Tors
 Reverse_Machine_Flyes|Aperturas inversas en máquina|sup||Pecho contra el respaldo. Abrí los brazos hacia atrás sin encoger los hombros.
 Face_Pull|Face pull en polea|tra,sup||Polea a la altura de la cara. Tirá la soga hacia la frente separando las manos.
 Upright_Barbell_Row|Remo al mentón|tra||Subí la barra pegada al cuerpo hasta el pecho, con los codos por encima de las manos.
+Standing_Low-Pulley_Deltoid_Raise|Elevación lateral a un brazo en polea|||Polea baja del lado contrario. Subí el brazo al costado hasta la altura del hombro y bajá lento.
 @bic
 Barbell_Curl|Curl con barra|ant||De pie, codos pegados al cuerpo. Subí la barra sin balancear la espalda y bajá lento.
 EZ-Bar_Curl|Curl con barra EZ|ant||La barra EZ cuida las muñecas. Subí hasta contraer y bajá en 2-3 segundos.
@@ -65,6 +67,7 @@ Cable_Hammer_Curls_-_Rope_Attachment|Curl martillo en polea con soga|ant||Agarr�
 High_Cable_Curls|Curl en polea alta doble|||Brazos en cruz a la altura del hombro. Flexioná llevando las manos hacia las orejas.
 Spider_Curl|Curl araña|||Pecho apoyado en el banco, brazos colgando verticales. Subí sin mover los hombros.
 Zottman_Curl|Curl Zottman|ant||Subí con palmas arriba, girá y bajá lento con palmas abajo.
+x-curl-camarero|Curl de camarero con mancuerna|ant||Sostené una mancuerna vertical desde abajo del disco, con las dos palmas hacia arriba. Subí con los codos pegados al cuerpo y sin inclinar la mancuerna.|Mancuernas
 @ant
 Palms-Up_Barbell_Wrist_Curl_Over_A_Bench|Curl de muñeca con barra|||Antebrazos en el banco, palmas arriba. Dejá bajar la barra y subí solo con las muñecas.
 Palms-Down_Wrist_Curl_Over_A_Bench|Curl de muñeca inverso con barra|||Antebrazos en el banco, palmas abajo. Subí el dorso de la mano y bajá lento.
