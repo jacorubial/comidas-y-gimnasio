@@ -109,3 +109,9 @@ select{height:44px;border-radius:10px;border:0;background:var(--card);padding:0 
 a{color:#4aa3ff}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.demo i+i{clip-path:inset(0 0 0 50%)}}
 .nota{height:40px;font-size:15px;background:var(--sup)}
+.seg button{font-size:14px}
+.conv{position:relative;flex:none}.hecho{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;background:#2f9e5b;color:#fff;border:2px solid var(--bg);display:grid;place-items:center}.hecho .ic{width:16px;height:16px;stroke-width:2.6}
+.verde{color:#5fce8b}.eje{scroll-margin-top:64px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.dia{aspect-ratio:1;max-height:72px;width:100%;border-radius:10px;background:var(--sup);display:grid;place-items:center;align-content:center;font-size:15px;line-height:1.1;color:var(--sub);border:1.5px solid transparent}
+.dia .ic{width:18px;height:18px;stroke-width:2.8}.dia.hoy{color:var(--ink);background:var(--card2)}.dia.fue{background:#2f9e5b;color:#fff}.dia[aria-pressed=true]{border-color:var(--ink)}

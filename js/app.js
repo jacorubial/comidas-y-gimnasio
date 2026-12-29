@@ -41,10 +41,10 @@ function opciones(titulo,ops,texto){abrir(()=>`<h2>${esc(titulo)}</h2><div class
 
 /* ---------- vistas ---------- */
 let v='comidas';const F={q:'',t:'todas',orden:'lista'},E={q:'',mus:[],eq:'',max:40};
-const VISTAS=['comidas','rutinas','ejercicios','historial'];
+const VISTAS=['comidas','rutinas','ejercicios','calendario','historial'];
 const leer=()=>{const h=location.hash.slice(1);v=VISTAS.includes(h)?h:'comidas'};
 function vista(){
-  $('#vista').innerHTML=v==='comidas'?vComidas():`<div class="cab"><h1>Gimnasio</h1></div><div class="seg">${VISTAS.slice(1).map(x=>`<button data-a="ir" data-v="${x}" ${x===v?'aria-current="page"':''}>${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`+({rutinas:vRutinas,ejercicios:()=>buscadorEj(E),historial:vHistorial})[v]();
+  $('#vista').innerHTML=v==='comidas'?vComidas():`<div class="cab"><h1>Gimnasio</h1></div><div class="seg">${VISTAS.slice(1).map(x=>`<button data-a="ir" data-v="${x}" ${x===v?'aria-current="page"':''}>${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`+({rutinas:vRutinas,ejercicios:()=>buscadorEj(E),calendario:vCalendario,historial:vHistorial})[v]();
   document.querySelectorAll('nav button').forEach((b,i)=>(i===0)===(v==='comidas')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   vMini()}
 function alSincronizar(){if(document.activeElement?.matches('input'))return;capas.length?repintar():0;vista()}
@@ -100,11 +100,15 @@ const GUARDADO={nube:'Tus rutinas e historial se guardan en tu cuenta.',local:'T
 function vRutinas(){const l=lista('rut').sort((a,b)=>(a.c||0)-(b.c||0)),falta=x=>x.filter(([n])=>!l.some(r=>r.n===n)),ejs=(t,x)=>x.length?`<div class="cab" style="margin-top:20px"><h2>${t}</h2></div>${x.map(([n,y])=>`<div class="tarj"><h3>${n}</h3><p class="sub">${nombres(y)}</p><button class="bt" data-a="copiar" data-n="${n}">Copiar a mis rutinas</button></div>`).join('')}`:'';
   return `<div class="dos" style="margin-bottom:20px"><button class="bt pri" data-a="nueva-rutina">Nueva rutina</button><button class="bt" data-a="vacio">Entrenar sin rutina</button></div>
 <div class="cab"><h2>Mis rutinas</h2></div>${l.length?l.map(r=>`<div class="tarj"><div class="cab"><h3>${esc(r.n)}</h3><button class="ico" data-a="op-rutina" data-id="${r.id}" aria-label="Opciones de ${esc(r.n)}">${ic(IC.pts)}</button></div><p class="sub">${r.ejs.length?nombres(r.ejs):'Sin ejercicios'}</p><div class="dos"><button class="bt" data-a="editar" data-id="${r.id}">Editar</button><button class="bt pri" data-a="empezar" data-id="${r.id}" ${r.ejs.length?'':'disabled'}>Empezar</button></div></div>`).join(''):'<div class="vacio">Todavía no tenés rutinas. Creá una o copiá un ejemplo de abajo.</div>'}
-${ejs('Tus rutinas para copiar',falta(PROPIAS))}${ejs('Otros ejemplos',falta(EJEMPLOS))}<p class="sub" style="margin-top:16px">${GUARDADO[estadoNube]} Versión 3.</p>`}
+${ejs('Tus rutinas para copiar',falta(PROPIAS))}${ejs('Otros ejemplos',falta(EJEMPLOS))}<p class="sub" style="margin-top:16px">${GUARDADO[estadoNube]} Versión 4.</p>${filaAvisos()}`}
 const DESC=[0,30,45,60,75,90,120,150,180,240,300],tDesc=s=>s?reloj(s):'No';
 const selDesc=(x,i)=>`<label class="sub" style="display:flex;align-items:center;gap:8px">Descanso entre series <select data-desc="${i}" id="desc-${i}">${DESC.map(d=>`<option value="${d}" ${d===x.desc?'selected':''}>${tDesc(d)}</option>`).join('')}</select></label>`;
+const completo=x=>x.sets.length>0&&x.sets.every(s=>s.ok);
 function bloqueEj(x,i,vivo){const e=ejer(x.e),cs=COL[e.t],ant=vivo?anterior(x.e):[];const est=`grid-template-columns:34px ${vivo?'minmax(0,1.200fr) ':''}${cs.map(()=>'minmax(0,1fr)').join(' ')} 44px`;
-  return `<div class="eje" data-i="${i}"><div class="ej"><button class="dat" data-a="ver-ej" data-id="${e.id}">${mini(e)}<span><span>${esc(e.n)}</span><span class="sub">${MUS[e.m][0]}</span></span></button><button class="ico" data-a="op-ej" data-i="${i}" aria-label="Opciones de ${esc(e.n)}">${ic(IC.pts)}</button></div><input class="campo nota" data-nota id="nota-${i}" value="${esc(x.nota)}" placeholder="Agregar nota" aria-label="Nota de ${esc(e.n)}" maxlength="120">${selDesc(x,i)}
+  const listo=vivo&&completo(x),nh=x.sets.filter(s=>s.ok).length,sub=vivo?(listo?'Completado · ':'')+`${nh} de ${x.sets.length} series`:MUS[e.m][0];
+  const cab=`<div class="ej"><button class="dat" data-a="${listo?'ver-series':'ver-ej'}" data-id="${e.id}" ${listo?`aria-expanded="${!!x.ver}"`:''}><span class="conv">${mini(e)}${listo?`<span class="hecho">${ic(IC.tic)}</span>`:''}</span><span><span>${esc(e.n)}</span><span class="sub ${listo?'verde':''}">${sub}</span></span></button>`;
+  if(listo&&!x.ver)return `<div class="eje listo" data-i="${i}">${cab}<button class="link" data-a="ver-series">Ver series</button></div></div>`;
+  return `<div class="eje ${listo?'listo':''}" data-i="${i}">${cab}<button class="ico" data-a="op-ej" data-i="${i}" aria-label="Opciones de ${esc(e.n)}">${ic(IC.pts)}</button></div><input class="campo nota" data-nota id="nota-${i}" value="${esc(x.nota)}" placeholder="Agregar nota" aria-label="Nota de ${esc(e.n)}" maxlength="120">${selDesc(x,i)}
 <div><div class="serie h" style="${est}"><span>Serie</span>${vivo?'<span>Anterior</span>':''}${cs.map(c=>`<span>${c[1]}</span>`).join('')}<span></span></div>${x.sets.map((s,j)=>`<div class="serie ${s.ok?'ok':''}" style="${est}" data-j="${j}"><span>${j+1}</span>${vivo?`<span class="sub">${ant[j]?textoSerie(ant[j],e.t):'–'}</span>`:''}${cs.map(c=>`<input class="num" inputmode="decimal" autocomplete="off" id="s-${i}-${j}-${c[0]}" data-c="${c[0]}" value="${s[c[0]]!=null?String(s[c[0]]).replace('.',','):''}" placeholder="${ant[j]?.[c[0]]??'–'}" aria-label="Serie ${j+1}, ${c[1]}">`).join('')}${vivo?`<button class="tic" data-a="tic" aria-pressed="${!!s.ok}" aria-label="Serie ${j+1} hecha">${ic(IC.tic)}</button>`:`<button class="ico" data-a="quitar-serie" aria-label="Quitar serie ${j+1}">${ic(IC.x)}</button>`}</div>`).join('')}</div>
 <div class="${vivo&&x.sets.length?'dos':''}"><button class="bt ${vivo&&x.sets.length?'':'full'}" data-a="mas-serie">Agregar serie</button>${vivo&&x.sets.length?'<button class="bt" data-a="quitar-ultima">Quitar serie</button>':''}</div></div>`}
 const pRutina=c=>{const r=D[c.id];return cabeza('Editar rutina','<button class="link" data-a="cerrar">Listo</button>')+`<div class="bloque" style="margin-top:16px"><label class="sub" for="n-rut">Nombre</label><input class="campo" id="n-rut" data-nombre value="${esc(r.n)}" placeholder="Por ejemplo, Pecho y tríceps" maxlength="60"></div>${r.ejs.map((x,i)=>bloqueEj(x,i)).join('')||'<p class="sub" style="padding:24px 0">Agregá los ejercicios y elegí series, repeticiones y peso.</p>'}<button class="bt full" style="margin-top:16px" data-a="elegir">Agregar ejercicios</button>${r.ejs.length?`<button class="bt pri full" style="margin-top:10px" data-a="empezar" data-id="${r.id}">Empezar entrenamiento</button>`:''}`};
@@ -113,7 +117,7 @@ const pElegir=c=>cabeza('Agregar ejercicios','<button class="link" data-a="crear
 /* entrenamiento */
 const hechas=a=>a.ejs.map(x=>({...x,sets:x.sets.filter(s=>s.ok)})).filter(x=>x.sets.length);
 const seg=a=>(Date.now()-a.ini)/1000;
-const resumen=a=>{const h=hechas(a);return `<div><b data-reloj>${reloj(seg(a))}</b><span>Tiempo</span></div><div><b>${nf(volumen(h))} kg</b><span>Volumen</span></div><div><b>${nser(h)}</b><span>Series</span></div>`};
+const resumen=a=>{const h=hechas(a);return `<div><b data-reloj>${reloj(seg(a))}</b><span>Tiempo</span></div><div><b>${nf(volumen(h))} kg</b><span>Volumen</span></div><div><b>${nser(h)} de ${nser(a.ejs)}</b><span>Series</span></div>`};
 const pieDesc=a=>{const q=a.rest?(a.rest.fin-Date.now())/1000:0;return q>0?`<div class="barra"><i style="width:${q/a.rest.tot*100}%"></i></div><div class="desc"><button class="bt" data-a="desc-mas" data-d="-15" aria-label="Restar 15 segundos">−15</button><div><b data-desc-reloj>${reloj(q)}</b></div><button class="bt" data-a="desc-mas" data-d="15" aria-label="Sumar 15 segundos">+15</button><button class="bt pri" data-a="desc-fin">Saltar</button></div>`:`<div class="dos"><button class="bt pri" data-a="descansar">Descanso ${reloj(a.dd||90)}</button><select id="dd" aria-label="Duración del descanso" style="background:var(--card2);height:46px">${DESC.slice(1).map(d=>`<option value="${d}" ${d===(a.dd||90)?'selected':''}>${reloj(d)}</option>`).join('')}</select></div>`};
 const pSesion=()=>{const a=activa();if(!a)return cabeza('Entrenamiento')+'<div class="vacio" style="margin-top:20px">No hay un entrenamiento en curso.</div>';return `<div class="top"><button class="ico" data-a="cerrar" aria-label="Minimizar">${ic(IC.baj)}</button><h2>${esc(a.n)}</h2><button class="link" data-a="terminar">Terminar</button></div><div class="res" id="resumen">${resumen(a)}</div>${a.ejs.map((x,i)=>bloqueEj(x,i,1)).join('')}<div class="bloque"><button class="bt full" data-a="elegir">Agregar ejercicios</button><button class="bt full rojo" data-a="descartar">Descartar entrenamiento</button></div><div class="pie-fijo"><div id="pie-desc">${pieDesc(a)}</div></div>`};
 function vMini(){const a=activa(),m=$('#mini');m.hidden=!a;if(a)m.innerHTML=`<div><button style="flex:1" data-a="volver"><span data-reloj>${reloj(seg(a))}</span><br><span class="sub">${esc(a.n)}<span data-mini-desc></span></span></button><button class="bt pri" data-a="volver">Continuar</button></div>`}
@@ -125,10 +129,53 @@ function pitar(){try{[0,.25,.5].forEach(t=>{const o=au.createOscillator(),g=au.c
 function descansar(s){const a=activa();a.rest={fin:Date.now()+s*1000,tot:s};guardar(a,1);sonido();pintaDesc()}
 const pintaDesc=()=>{const p=$('#pie-desc'),a=activa();if(p&&a)p.innerHTML=pieDesc(a)};
 setInterval(()=>{const a=activa();if(!a)return;document.querySelectorAll('[data-reloj]').forEach(e=>e.textContent=reloj(seg(a)));let q=a.rest?(a.rest.fin-Date.now())/1000:0;
-  if(a.rest&&q<=0){const viejo=q<-5;a.rest=null;guardar(a);pintaDesc();if(!viejo){pitar();aviso('Terminó el descanso')}q=0}
+  if(a.rest&&q<=0){const viejo=q<-5;a.rest=null;if(!viejo&&pend&&permiso()==='granted'){callado=1;const l=pend;navigator.serviceWorker.ready.then(g=>g.active.postMessage({t:'fin',luego:l}))}guardar(a);callado=0;pintaDesc();if(!viejo){pitar();aviso('Terminó el descanso')}q=0}
   document.querySelectorAll('[data-mini-desc]').forEach(e=>e.textContent=q>0?' · descanso '+reloj(q):'');
   const d=$('[data-desc-reloj]');if(d&&q>0){d.textContent=reloj(q);$('.barra i').style.width=Math.min(100,q/a.rest.tot*100)+'%'}},500);
 const pFin=c=>{const a=activa(),h=hechas(a),falta=nser(a.ejs)-nser(h);return cabeza('Terminar entrenamiento')+`<div class="res" style="margin-top:8px"><div><b>${durac(c.dur)}</b><span>Duración</span></div><div><b>${nf(volumen(h))} kg</b><span>Volumen</span></div><div><b>${nser(h)}</b><span>Series</span></div></div>${falta?`<p class="sub" style="margin-top:14px">${falta===1?'Queda 1 serie sin marcar y no se va a guardar.':`Quedan ${falta} series sin marcar y no se van a guardar.`}</p>`:''}<div class="bloque"><label class="sub" for="n-ses">Nombre</label><input class="campo" id="n-ses" value="${esc(a.n)}" maxlength="60"></div>${uno(a.rut)?`<label class="tilde" style="margin-top:14px"><input type="checkbox" id="act-rut" checked>Actualizar la rutina con los pesos y repeticiones de hoy</label>`:''}<div class="bloque"><button class="bt pri full" data-a="guardar-ses">Guardar entrenamiento</button><button class="bt full" data-a="cerrar">Seguir entrenando</button></div>`};
+
+// Marca o desmarca una serie. Con todas marcadas, el ejercicio queda completo y se pasa al siguiente.
+function tildar(o,i,j){const x=o.ejs[i],s=x.sets[j],t=ejer(x.e).t;
+  if(!s.ok){const a=anterior(x.e)[j];for(const[c]of COL[t])if(s[c]==null&&a?.[c]!=null)s[c]=a[c];const f=t==='t'?'s':t==='c'?'m':'r';if(!s[f]){aviso('Completá '+COL[t].find(c=>c[0]===f)[1]+' antes de marcar la serie');return}}
+  s.ok=s.ok?0:1;o.en=i;const fin=completo(x);if(s.ok&&fin)x.ver=0;if(s.ok&&x.desc)o.dd=x.desc;const sig=siguiente(o);guardar(o);
+  if(s.ok&&x.desc&&sig)descansar(x.desc);
+  if(capas.at(-1)?.ses){repintar();if(s.ok&&fin&&sig)$(`.capa .eje[data-i="${sig.i}"]`)?.scrollIntoView({block:'start'})}
+  if(s.ok&&!sig)aviso('Completaste todos los ejercicios');else if(s.ok&&fin)aviso('Ejercicio completado')}
+// Próxima serie sin marcar: primero la del ejercicio en curso.
+function siguiente(a){const b=i=>{const j=a.ejs[i]?a.ejs[i].sets.findIndex(s=>!s.ok):-1;return j<0?null:{i,j,x:a.ejs[i],s:a.ejs[i].sets[j]}};const p=b(a.en??0);if(p)return p;for(let i=0;i<a.ejs.length;i++){const q=b(i);if(q)return q}return null}
+
+/* calendario */
+const CAL={mes:null,dia:null};
+const clave=t=>{const d=new Date(t);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
+function vCalendario(){const hoy=new Date(),m=CAL.mes||new Date(hoy.getFullYear(),hoy.getMonth(),1),sel=CAL.dia||clave(hoy),por={};for(const s of sesiones())(por[clave(s.ini)]??=[]).push(s);
+  const a=m.getFullYear(),n=m.getMonth(),dias=new Date(a,n+1,0).getDate(),hueco=(m.getDay()+6)%7,fut=a*12+n>=hoy.getFullYear()*12+hoy.getMonth(),nom=m.toLocaleDateString('es-AR',{month:'long',year:'numeric'});
+  const cel=[...Array(dias)].map((_,i)=>{const k=a*1e4+(n+1)*100+i+1,l=por[k];return `<button class="dia ${l?'fue':''} ${k===clave(hoy)?'hoy':''}" data-a="dia" data-k="${k}" aria-pressed="${k===sel}" aria-label="${i+1}${l?', fuiste al gimnasio: '+esc(l.map(s=>s.n).join(', ')):''}"><span>${i+1}</span>${l?ic(IC.tic):''}</button>`}).join('');
+  const total=Object.keys(por).filter(k=>Math.floor(k/100)===a*100+n+1).length,l=por[sel],f=new Date(Math.floor(sel/1e4),Math.floor(sel/100)%100-1,sel%100);
+  return `<div class="cab"><button class="ico" data-a="mes" data-d="-1" aria-label="Mes anterior">${ic('M15 6l-6 6 6 6')}</button><h2>${nom[0].toUpperCase()+nom.slice(1)}</h2><button class="ico" data-a="mes" data-d="1" aria-label="Mes siguiente" ${fut?'disabled style="opacity:.3"':''}>${ic('M9 6l6 6-6 6')}</button></div>
+<div class="cal">${['L','M','M','J','V','S','D'].map(d=>`<span class="sub">${d}</span>`).join('')}${'<i></i>'.repeat(hueco)}${cel}</div><p class="sub" style="margin:14px 0 22px;text-align:center">${total===1?'Fuiste 1 día':`Fuiste ${total} días`} este mes</p>
+<div class="cab"><h2>${fecha(f)}</h2></div>${l?l.map(x=>`<button class="tarj" style="width:100%" data-a="ver-ses" data-id="${x.id}"><h3>Fuiste al gimnasio: ${esc(x.n)}</h3><span class="sub">${durac(x.dur)} · ${nf(volumen(x.ejs))} kg · ${nser(x.ejs)} series</span><span class="sub">${nombres(x.ejs)}</span></button>`).join(''):`<div class="vacio">${sel===clave(hoy)?'Hoy todavía no registraste un entrenamiento.':sel>clave(hoy)?'Este día todavía no llegó.':'Este día no registraste un entrenamiento.'}</div>`}`}
+
+/* notificaciones: solo en la app instalada desde GitHub, que tiene service worker */
+const PWA='serviceWorker'in navigator&&'Notification'in self&&/github\.io$|^localhost$/.test(location.hostname);
+const permiso=()=>PWA?Notification.permission:'no';
+function filaAvisos(){const p=permiso();return p==='no'?'':p==='granted'?'<p class="sub" style="margin-top:8px">Notificaciones activadas.</p>':p==='denied'?'<p class="sub" style="margin-top:8px">Notificaciones bloqueadas. Se activan en los ajustes de la app o de Chrome, en Notificaciones.</p>':'<button class="link" data-a="pedir-avisos">Activar notificaciones</button>'}
+const pAvisos=()=>'<h2>Activar notificaciones</h2><div class="cu"><p>Al empezar una rutina vas a ver en la pantalla del celular qué ejercicio toca, con la serie, el peso y las repeticiones.</p><p class="sub">También te avisa cuando termina el descanso.</p></div><div class="pie dos"><button class="bt" data-a="cerrar">Ahora no</button><button class="bt pri" data-a="activar-avisos">Activar</button></div>';
+const textoAviso=q=>{const t=ejer(q.x.e).t,s={...anterior(q.x.e)[q.j],...q.s},c=t==='t'||t==='c'?textoSerie(s,t):(s.kg?`${nf(s.kg,2)} kg x `:'')+`${nf(s.r)} reps`;return `Serie ${q.j+1}/${q.x.sets.length} - ${c}`};
+const iconos={};async function iconoEj(e){if(e.f==null)return new URL('img/icono-192.png',location.href).href;return iconos[e.id]??=await(async()=>{const im=new Image();im.src=`img/ej-${e.m}.webp`;await im.decode();const c=document.createElement('canvas');c.width=c.height=192;const g=c.getContext('2d');g.beginPath();g.arc(96,96,96,0,7);g.clip();g.drawImage(im,60,e.f*240,240,240,0,0,192,192);return c.toDataURL('image/png')})().catch(()=>new URL('img/icono-192.png',location.href).href)}
+let ultimo='',tNot,pend=null,callado=0;
+self.alGuardar=o=>{if(o.id==='activa'&&!callado){clearTimeout(tNot);tNot=setTimeout(()=>notificar().catch(()=>{}),120)}};
+async function notificar(){if(permiso()!=='granted')return;const reg=await navigator.serviceWorker.ready,a=activa();
+  if(!a){ultimo='';return reg.active.postMessage({t:'cerrar'})}
+  const q=siguiente(a),e=q&&ejer(q.x.e),r=q&&a.rest?.fin>Date.now()?a.rest:null,txt=q?textoAviso(q):'';
+  const titulo=q?e.n:a.ejs.length?'Entrenamiento completo':a.n,cuerpo=!q?(a.ejs.length?'Tocá para terminar y guardar':'Tocá para agregar ejercicios'):r?`Descanso hasta las ${new Date(r.fin).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})} · Sigue: ${txt}`:txt;
+  const k=JSON.stringify([titulo,cuerpo,r?.fin]);if(k===ultimo)return;ultimo=k;
+  const base={icon:q?await iconoEj(e):new URL('img/icono-192.png',location.href).href,badge:new URL('img/icono-aviso.png',location.href).href,tag:'entreno',timestamp:a.ini,requireInteraction:true,lang:'es-AR'};
+  if(k!==ultimo)return;
+  pend=r?{fin:r.fin,titulo,op:{...base,body:'Terminó el descanso · '+txt,actions:[{action:'hecha',title:'Serie hecha'}]}}:null;
+  reg.active.postMessage({t:'mostrar',titulo,op:{...base,body:cuerpo,silent:true,actions:!q?[]:r?[{action:'saltar',title:'Saltar descanso'}]:[{action:'hecha',title:'Serie hecha'}]},
+    luego:pend})}
+function deAviso(a){const s=activa();if(!s)return;if(a==='hecha'){const q=siguiente(s);if(q)tildar(s,q.i,q.j)}else if(a==='saltar'){s.rest=null;guardar(s);pintaDesc()}else if(!capas.some(c=>c.ses))verSesion()}
+if(PWA){navigator.serviceWorker.addEventListener('message',e=>{e.ports[0]?.postMessage(1);deAviso(e.data.a)})}
 
 /* historial */
 const fecha=t=>{const s=new Date(t).toLocaleDateString('es-AR',{weekday:'short',day:'numeric',month:'short'});return s[0].toUpperCase()+s.slice(1)};
@@ -169,15 +216,18 @@ const A={
  'mas-serie':e=>{const{o,x}=enSerie(e),{ok,...u}=x.sets.at(-1)||serieNueva(ejer(x.e).t);x.sets.push(u);guardar(o);repintar()},
  'quitar-serie':e=>{const{o,x,j}=enSerie(e);x.sets.splice(j,1);guardar(o);repintar()},'quitar-ultima':e=>{const{o,x}=enSerie(e);x.sets.pop();guardar(o);repintar()},
  'op-ej':e=>{const o=docu(),i=+e.dataset.i;opciones(ejer(o.ejs[i].e).n,[...(i?[['Subir',()=>{mover(o,i,-1);repintar()}]]:[]),...(i<o.ejs.length-1?[['Bajar',()=>{mover(o,i,1);repintar()}]]:[]),['Quitar ejercicio',()=>{o.ejs.splice(i,1);guardar(o);repintar()},'rojo']])},
- tic:e=>{const{o,x,s,j}=enSerie(e),t=ejer(x.e).t;if(!s.ok){const a=anterior(x.e)[j];for(const[c]of COL[t])if(s[c]==null&&a?.[c]!=null)s[c]=a[c];const f=t==='t'?'s':t==='c'?'m':'r';if(!s[f])return aviso('Completá '+COL[t].find(c=>c[0]===f)[1]+' antes de marcar la serie')}
-   s.ok=s.ok?0:1;if(s.ok&&x.desc)o.dd=x.desc;guardar(o);if(s.ok&&x.desc)descansar(x.desc);repintar()},
+ 'ver-series':e=>{const{o,x}=enSerie(e);x.ver=x.ver?0:1;guardar(o);repintar()},
+ tic:e=>{const{o,i,j}=enSerie(e);tildar(o,i,j)},
  descansar:()=>descansar(activa().dd||90),'desc-fin':()=>{const a=activa();a.rest=null;guardar(a);pintaDesc()},
  'desc-mas':e=>{const a=activa();if(!a.rest)return;a.rest.fin+=e.dataset.d*1000;a.rest.tot=Math.max(a.rest.tot,(a.rest.fin-Date.now())/1000);if(a.rest.fin<=Date.now())a.rest=null;guardar(a);pintaDesc()},
  terminar:()=>{const a=activa();if(!hechas(a).length)return opciones('No marcaste ninguna serie',[['Descartar entrenamiento',()=>{borrar('activa');cerrar()},'rojo']],'Tocá la tilde de cada serie que hagas para que se guarde.');abrir(pFin,{dur:seg(a)})},
  descartar:()=>opciones('¿Descartar el entrenamiento?',[['Descartar',()=>{borrar('activa');cerrar()},'rojo']],'Se pierden las series de hoy.'),
  'guardar-ses':()=>{const a=activa(),h=hechas(a),n=$('#n-ses').value.trim()||a.n,limpia=h.map(x=>({e:x.e,sets:x.sets.map(({ok,...s})=>s)})),r=uno(a.rut);
    if(r&&$('#act-rut')?.checked){for(const x of r.ejs){const y=limpia.find(z=>z.e===x.e);if(y)x.sets=x.sets.map((s,j)=>y.sets[j]?{...y.sets[j]}:s).concat(y.sets.slice(x.sets.length).map(s=>({...s})))}guardar(r,1)}
-   guardar({id:nuevoId('h'),k:'ses',n,ini:a.ini,dur:Math.round(capas.at(-1).dur),ejs:limpia},1);borrar('activa');location.hash='historial';v='historial';cerrar(capas.length);scrollTo(0,0);aviso('Entrenamiento guardado')},
+   guardar({id:nuevoId('h'),k:'ses',n,ini:a.ini,dur:Math.round(capas.at(-1).dur),ejs:limpia},1);borrar('activa');CAL.mes=null;CAL.dia=clave(a.ini);location.hash='calendario';v='calendario';cerrar(capas.length);scrollTo(0,0);aviso('Listo, quedó marcado en el calendario')},
+ dia:e=>{CAL.dia=+e.dataset.k;vista()},mes:e=>{const h=new Date(),m=CAL.mes||new Date(h.getFullYear(),h.getMonth(),1);CAL.mes=new Date(m.getFullYear(),m.getMonth()+ +e.dataset.d,1);vista()},
+ 'pedir-avisos':()=>abrir(pAvisos,{hoja:1}),
+ 'activar-avisos':async()=>{const p=await Notification.requestPermission();cerrar();aviso(p==='granted'?'Notificaciones activadas':'No se activaron las notificaciones');if(p==='granted')notificar().catch(()=>{})},
  'ver-ses':e=>abrir(pSes,{id:e.dataset.id}),'op-ses':e=>{const id=e.dataset.id;opciones('Entrenamiento',[['Guardar como rutina',()=>{const s=D[id];crearRut(s.n,s.ejs.map(x=>({e:x.e,desc:90,sets:x.sets.map(y=>({...y}))})));aviso('Rutina creada')}],['Borrar del historial',()=>{borrar(id);cerrar()},'rojo']])}
 };
 document.addEventListener('click',e=>{const h=capas.at(-1);if(h?.hoja&&e.target===h.el)return cerrar();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]?.(b)});
@@ -195,4 +245,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.id==='dd'){const a=activa();a.dd=+t.value;guardar(a);pintaDesc()}});
 document.addEventListener('focusin',e=>e.target.classList.contains('num')&&e.target.select());
 addEventListener('hashchange',()=>{const a=v;leer();if(a!==v&&!capas.length)vista()});
-leer();vista();conectar().then(()=>{if(!capas.length&&v==='rutinas')vista()});
+const inicio=location.hash.slice(1);leer();if(activa()&&['entrenar','hecha','saltar'].includes(inicio)){v='rutinas';history.replaceState(null,'','#rutinas');vista();verSesion();deAviso(inicio)}else vista();
+if(activa())notificar().catch(()=>{});
+if(permiso()==='default'&&!capas.length)abrir(pAvisos,{hoja:1});
+conectar().then(()=>{if(!capas.length&&v==='rutinas')vista()});

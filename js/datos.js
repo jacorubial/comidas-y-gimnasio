@@ -3,10 +3,13 @@ const CLAVE='gym-datos-1';
 let D={};try{D=JSON.parse(localStorage.getItem(CLAVE))||{}}catch(e){}
 let nube=null,estadoNube='local';const espera={},cola={};
 const local=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(D))}catch(e){}};
+// Si hay dos ventanas abiertas, o la app vuelve de estar suspendida, toma lo último guardado.
+const releer=()=>{try{const t=localStorage.getItem(CLAVE);if(t&&t!==JSON.stringify(D)){D=JSON.parse(t);self.alSincronizar?.()}}catch(e){}};
+addEventListener('storage',e=>e.key===CLAVE&&releer());document.addEventListener('visibilitychange',()=>document.hidden||releer());
 const nuevoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const lista=k=>Object.values(D).filter(x=>x.k===k&&!x.del);
 const uno=id=>D[id]&&!D[id].del?D[id]:null;
-function guardar(o,ya){o.u=Date.now();D[o.id]=o;local();clearTimeout(espera[o.id]);if(nube)espera[o.id]=setTimeout(()=>subir(o.id),ya?0:1200)}
+function guardar(o,ya){o.u=Date.now();D[o.id]=o;local();self.alGuardar?.(o);clearTimeout(espera[o.id]);if(nube)espera[o.id]=setTimeout(()=>subir(o.id),ya?0:1200)}
 function borrar(id){const k=D[id]?.k;if(k)guardar({id,k,del:1},1)}
 function subir(id){cola[id]=(cola[id]||Promise.resolve()).then(()=>nube.doc(nube.ruta+'/'+id).set(JSON.parse(JSON.stringify(D[id])))).then(()=>{estadoNube='nube'},()=>{estadoNube='error'})}
 async function traer(){
