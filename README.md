@@ -7,6 +7,6 @@ Los datos (rutinas, historial, favoritas) quedan en el navegador de cada disposi
 - `js/comidas.js`: alimentos y recetas. Los valores se calculan por ingrediente.
 - `herramientas/ejercicios.txt`: ejercicios. Después de tocarlos, correr `herramientas/armar.py`.
 - `js/app.js`: pantallas. `js/datos.js`: guardado.
-- `sw.js`: uso sin internet. Subir `VERSION` al cambiar fotos y sumar ahí los archivos nuevos.
+- `sw.js`: uso sin internet. Subir `VERSION` (y el número en `js/app.js`) en cada cambio y sumar ahí los archivos nuevos.
 
 Fotos y figuras: ver `LICENCIAS.txt` y `js/creditos.js`.
