@@ -1,4 +1,4 @@
-# Comidas y gimnasio
+# Nexo
 
 App para el celular con dos secciones: recetas con calorías y macros por porción, y gimnasio con ejercicios por músculo, rutinas, entrenamiento cronometrado e historial. Se instala y funciona sin internet.
 

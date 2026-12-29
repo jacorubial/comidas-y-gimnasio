@@ -24,3 +24,5 @@ SOFTWARE.
 
 Fotos de comidas: autores y licencias en js/creditos.js.
 Fotos de ejercicios: github.com/yuhonas/free-exercise-db. El proyecto avisa que no hay que asumir que son de dominio público; uso personal.
+
+Tipografía Michroma (fuentes/michroma.woff2 y el nombre NEXO): Vernon Adams, SIL Open Font License 1.1, https://openfontlicense.org
