@@ -25,7 +25,7 @@ nav [aria-current]{color:var(--ink)}
 .chip[aria-pressed=true]{background:var(--ink);color:#000}
 .seg{display:flex;background:var(--sup);border-radius:var(--r);padding:3px;margin-bottom:16px}
 .seg button{flex:1;height:40px;border-radius:var(--rs);text-align:center;color:var(--sub);font-size:15px}
-.seg [aria-current]{background:var(--card2);color:var(--ink)}
+.seg{position:relative}.seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);background:var(--card2);border-radius:var(--rs)}.seg button{position:relative}.seg [aria-current]{color:var(--ink)}
 .bt{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 16px;border-radius:var(--r);background:var(--card2);text-align:center}
 .bt.pri{background:var(--ink);color:#000;font-weight:500}.bt.full{width:100%}.bt.rojo{color:#ff6961}.bt:disabled{opacity:.45;cursor:default}
 .link{color:var(--ink);text-decoration:underline;text-decoration-color:#6b6b72;text-underline-offset:4px;min-height:44px;padding:0 4px}
@@ -143,3 +143,21 @@ nav button{position:relative}nav [aria-current]::before{content:"";position:abso
 @keyframes sale-a{to{transform:translate(76vmax,-79vmax)}}
 @keyframes sale-b{to{transform:translate(-76vmax,79vmax)}}
 .firma{margin-top:44px;display:flex;justify-content:center}.firma img{width:92px;height:auto;opacity:.75}
+/* movimiento */
+.bt,.comida,.chip,.ico,.mus,.tic,.dia{transition:transform .14s ease-out}.bt:active,.chip:active,.mus:active{transform:scale(.96)}.comida:active{transform:scale(.985)}.ico:active,.tic:active,.dia:active{transform:scale(.88)}
+.chip,.seg button,nav button,.mus{transition:transform .14s ease-out,color .2s,background-color .2s}
+nav [aria-current]::before{animation:raya .28s cubic-bezier(.2,.8,.2,1)}@keyframes raya{from{transform:scaleX(0)}}
+.franja{position:fixed;inset:0;z-index:9;background:var(--ink)}#sale>*{pointer-events:none}#sale>.capa{z-index:12}#sale>.hoja{z-index:21}
+nav{view-transition-name:menu}#mini{view-transition-name:mini}
+::view-transition{pointer-events:none}
+::view-transition-group(root){background:#f5f5f7;animation:none}
+::view-transition-image-pair(root){isolation:auto}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation:.38s cubic-bezier(.6,0,.2,1) both}
+::view-transition-new(root){animation-delay:.055s}
+::view-transition-group(menu),::view-transition-group(mini){animation-duration:.2s}
+[data-corte=va]::view-transition-old(root){animation-name:izq-fuera}[data-corte=va]::view-transition-new(root){animation-name:izq-entra}
+[data-corte=vuelve]::view-transition-old(root){animation-name:der-fuera}[data-corte=vuelve]::view-transition-new(root){animation-name:der-entra}
+@keyframes izq-entra{from{clip-path:polygon(-400vmax 0,-106vh 0,calc(-106vh + 105vh) 101vh,-400vmax 101vh)}to{clip-path:polygon(-400vmax 0,101vw 0,calc(101vw + 105vh) 101vh,-400vmax 101vh)}}
+@keyframes izq-fuera{from{clip-path:polygon(-106vh 0,400vmax 0,400vmax 101vh,calc(-106vh + 105vh) 101vh)}to{clip-path:polygon(101vw 0,400vmax 0,400vmax 101vh,calc(101vw + 105vh) 101vh)}}
+@keyframes der-entra{from{clip-path:polygon(101vw 0,400vmax 0,400vmax 101vh,calc(101vw + 105vh) 101vh)}to{clip-path:polygon(-106vh 0,400vmax 0,400vmax 101vh,calc(-106vh + 105vh) 101vh)}}
+@keyframes der-fuera{from{clip-path:polygon(-400vmax 0,101vw 0,calc(101vw + 105vh) 101vh,-400vmax 101vh)}to{clip-path:polygon(-400vmax 0,-106vh 0,calc(-106vh + 105vh) 101vh,-400vmax 101vh)}}

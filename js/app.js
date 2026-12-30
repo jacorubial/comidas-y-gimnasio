@@ -29,12 +29,30 @@ const nser=ejs=>ejs.reduce((a,x)=>a+x.sets.length,0);
 const meta=()=>uno('meta')||{id:'meta',k:'meta',favs:[]};
 const activa=()=>uno('activa');
 
+/* ---------- movimiento: corto y solo al tocar algo ---------- */
+const calma=matchMedia('(prefers-reduced-motion:reduce)'),SUAVE='cubic-bezier(.2,.8,.2,1)',CORTE='cubic-bezier(.6,0,.2,1)';
+const animar=(el,k,duration,o)=>el&&!calma.matches&&el.animate?el.animate(k,{duration,easing:SUAVE,...o}):null;
+const pop=el=>animar(el,[{transform:'scale(.7)'},{transform:'scale(1.14)',offset:.55},{transform:'none'}],260);
+// Corte diagonal del logo entre Comidas y Gimnasio, con la franja blanca en el medio.
+function corte(adelante,f){if(calma.matches||!document.startViewTransition||document.hidden)return f();document.documentElement.dataset.corte=adelante?'va':'vuelve';const t=document.startViewTransition(f);t.ready.catch(()=>{});t.finished.catch(()=>{})}
+const diag=(s,der)=>der?`polygon(${s} 0,400vmax 0,400vmax 101vh,calc(${s} + 105vh) 101vh)`:`polygon(-400vmax 0,${s} 0,calc(${s} + 105vh) 101vh,-400vmax 101vh)`;
+function entra(c){if(c.hoja){animar(c.el,[{backgroundColor:'#0000'},{backgroundColor:'#000a'}],240);animar(c.el.firstElementChild,[{transform:'translateY(100%)'},{transform:'none'}],300)}
+  else if(c.ses){const k=[{clipPath:diag('-106vh')},{clipPath:diag('101vw')}],b=document.createElement('i');b.className='franja';const a=animar(b,k,360,{easing:CORTE,fill:'both'});if(!a)return;$('#sale').append(b);animar(c.el,k,360,{easing:CORTE,delay:50,fill:'backwards'}).onfinish=()=>b.remove()}
+  else animar(c.el,[{transform:'translateX(100%)'},{transform:'none'}],280)}
+// La pantalla que se cierra pasa a #sale mientras termina de irse, para no estorbar a la que queda.
+function sale(c){const el=c.el,cu=c.hoja&&el.querySelector('.cu'),p=el.scrollTop,q=cu?.scrollTop;if(calma.matches||!el.animate)return el.remove();el.inert=true;el.removeAttribute('role');el.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));$('#sale').append(el);el.scrollTop=p;if(cu)cu.scrollTop=q;
+  const o={easing:'cubic-bezier(.4,0,.8,.4)',fill:'forwards'};if(c.hoja)animar(el.firstElementChild,[{transform:'none'},{transform:'translateY(100%)'}],180,o);
+  animar(el,c.hoja?[{backgroundColor:'#000a'},{backgroundColor:'#0000'}]:c.ses?[{transform:'none'},{transform:'translateY(100%)'}]:[{transform:'none'},{transform:'translateX(100%)'}],c.ses?230:200,o).onfinish=()=>el.remove()}
+function cambiar(antes,arriba){const f=()=>{vista();if(arriba)scrollTo(0,0)};if((antes==='comidas')!==(v==='comidas'))return corte(v!=='comidas',f);f();
+  const d=VISTAS.indexOf(v)-VISTAS.indexOf(antes);if(!d)return;const s=$('.seg'),i=s.querySelector('i');animar(i,[{transform:`translateX(${(VISTAS.indexOf(antes)-1)*100}%)`},{transform:i.style.transform}],260);
+  for(let n=s.nextElementSibling;n;n=n.nextElementSibling)if(n.getBoundingClientRect().top<innerHeight)animar(n,[{opacity:0,transform:`translateX(${d>0?44:-44}px)`},{opacity:1,transform:'none'}],240)}
+
 /* ---------- capas ---------- */
 const capas=[];
 function abrir(pinta,o={}){const el=document.createElement('section');el.className=o.hoja?'hoja':'capa';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.tabIndex=-1;
-  const c={el,pinta,...o,foco:document.activeElement};capas.push(c);$('#capas').append(el);repintar(c);el.focus({preventScroll:true});return c}
+  const c={el,pinta,...o,foco:document.activeElement};capas.push(c);$('#capas').append(el);repintar(c);el.focus({preventScroll:true});entra(c);return c}
 function repintar(c=capas.at(-1)){if(!c)return;const p=c.hoja?c.el.querySelector('.cu')?.scrollTop:c.el.scrollTop;c.el.innerHTML=`<div class="in">${c.pinta(c)}</div>`;if(c.hoja){const u=c.el.querySelector('.cu');if(u&&p)u.scrollTop=p}else c.el.scrollTop=p||0}
-function cerrar(n=1){while(n--&&capas.length){const c=capas.pop();c.el.remove();c.alCerrar?.();c.foco?.isConnected&&c.foco.focus({preventScroll:true})}const t=capas.at(-1);t?repintar(t):vista()}
+function cerrar(n=1){let primera=1;while(n--&&capas.length){const c=capas.pop();primera?sale(c):c.el.remove();primera=0;c.alCerrar?.();c.foco?.isConnected&&c.foco.focus({preventScroll:true})}const t=capas.at(-1);t?repintar(t):vista()}
 const cabeza=(t,der='')=>`<div class="top"><button class="ico" data-a="cerrar" aria-label="Cerrar">${ic(IC.x)}</button><h2>${esc(t)}</h2>${der||'<span></span>'}</div>`;
 let tAviso;function aviso(t){const a=$('#aviso');a.textContent=t;a.classList.add('si');clearTimeout(tAviso);tAviso=setTimeout(()=>a.classList.remove('si'),2400)}
 function opciones(titulo,ops,texto){abrir(()=>`<h2>${esc(titulo)}</h2><div class="cu">${texto?`<p class="sub">${esc(texto)}</p>`:''}${ops.map((o,i)=>`<button class="bt full ${o[2]||''}" data-a="opcion" data-i="${i}">${esc(o[0])}</button>`).join('')}<button class="bt full" data-a="cerrar">Cancelar</button></div>`,{hoja:1,ops})}
@@ -46,7 +64,7 @@ const leer=()=>{const h=location.hash.slice(1);v=VISTAS.includes(h)?h:'comidas'}
 const LOGO='<svg class="logo" viewBox="119 180 657 500"><path d="M125.5 406V318Q126 298 142 284L237 207Q262 191 289 191Q319 191 348 213L650.5 493C656 498 664.5 494 664.5 485V294L770.5 197L769 487Q768 507 752 525L713 563Q693 580.5 665 580.5Q638 580.5 618 564L354 311Q327 289 293 289Q261 289 236 308Z"/><path d="M125.5 442L245 338Q266 322 291 322Q318 322 343 343L606 599Q631 608.5 682 607.5L623 659Q604 671.5 585 671.5Q564 671.5 544 655Q418 528 296 413.5C290 408 278 411 278 426V510L125 647Z"/></svg>',MARCA='<div class="marca" role="img" aria-label="Nexo">'+LOGO+'<svg class="nombre" viewBox="0 0 478 90"><path d="M9.4 80V5H19.1L94.5 68.4H94.6V5H104V80H94.2L18.8 16H18.8V80Z"/><path d="M144.7 80V5H218.3V12.8H154.1V37.8H215.7V45.6H154.1V72.2H219.7V80Z"/><path d="M248 80 290.6 40.4 251.1 5H264.4L297.1 34.4L328.8 5H342L303.9 40.4L348 80H334.7L297.3 46.5L261.2 80Z"/><path d="M415.6 81.6Q404.6 81.6 397.5 80.1Q390.5 78.6 386.5 74.6Q382.5 70.6 380.9 63.1Q379.3 55.5 379.3 43.5V41.5Q379.3 31.6 380.3 24.8Q381.3 18 383.7 13.8Q386.1 9.5 390.2 7.3Q394.3 5 400.6 4.2Q406.8 3.4 415.6 3.4H435.3Q444.1 3.4 450.3 4.2Q456.6 5 460.7 7.3Q464.8 9.5 467.2 13.8Q469.6 18 470.6 24.8Q471.6 31.6 471.6 41.5V43.5Q471.6 55.5 470 63.1Q468.4 70.6 464.4 74.6Q460.4 78.6 453.4 80.1Q446.3 81.6 435.3 81.6ZM415.6 73.5H435.3Q442.3 73.5 447.1 73Q451.8 72.5 454.8 70.9Q457.8 69.3 459.4 66Q461 62.7 461.6 57.2Q462.2 51.8 462.2 43.5V41.5Q462.2 32.9 461.6 27.4Q461 21.8 459.4 18.6Q457.8 15.4 454.8 13.9Q451.8 12.4 447.1 12Q442.3 11.5 435.3 11.5H415.6Q408.6 11.5 403.8 12Q399.1 12.4 396.1 13.9Q393.1 15.4 391.5 18.6Q389.9 21.8 389.3 27.4Q388.7 32.9 388.7 41.5V43.5Q388.7 51.8 389.3 57.2Q389.9 62.7 391.5 66Q393.1 69.3 396.1 70.9Q399.1 72.5 403.8 73Q408.6 73.5 415.6 73.5Z"/></svg></div>';
 const FIRMA='<footer class="firma"><img src="img/firma.webp" width="480" height="352" alt="By Jaco"></footer>';
 function vista(){
-  $('#vista').innerHTML=MARCA+(v==='comidas'?vComidas():`<div class="cab"><h1>Gimnasio</h1></div><div class="seg">${VISTAS.slice(1).map(x=>`<button data-a="ir" data-v="${x}" ${x===v?'aria-current="page"':''}>${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`+({rutinas:vRutinas,ejercicios:()=>buscadorEj(E),calendario:vCalendario,historial:vHistorial})[v]())+FIRMA;
+  $('#vista').innerHTML=MARCA+(v==='comidas'?vComidas():`<div class="cab"><h1>Gimnasio</h1></div><div class="seg"><i style="transform:translateX(${(VISTAS.indexOf(v)-1)*100}%)"></i>${VISTAS.slice(1).map(x=>`<button data-a="ir" data-v="${x}" ${x===v?'aria-current="page"':''}>${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`+({rutinas:vRutinas,ejercicios:()=>buscadorEj(E),calendario:vCalendario,historial:vHistorial})[v]())+FIRMA;
   document.querySelectorAll('nav button').forEach((b,i)=>(i===0)===(v==='comidas')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   vMini()}
 function alSincronizar(){if(document.activeElement?.matches('input'))return;capas.length?repintar():0;vista()}
@@ -102,7 +120,7 @@ const GUARDADO={nube:'Tus rutinas e historial se guardan en tu cuenta.',local:'T
 function vRutinas(){const l=lista('rut').sort((a,b)=>(a.c||0)-(b.c||0)),falta=x=>x.filter(([n])=>!l.some(r=>r.n===n)),ejs=(t,x)=>x.length?`<div class="cab" style="margin-top:20px"><h2>${t}</h2></div>${x.map(([n,y])=>`<div class="tarj"><h3>${n}</h3><p class="sub">${nombres(y)}</p><button class="bt" data-a="copiar" data-n="${n}">Copiar a mis rutinas</button></div>`).join('')}`:'';
   return `<div class="dos" style="margin-bottom:20px"><button class="bt pri" data-a="nueva-rutina">Nueva rutina</button><button class="bt" data-a="vacio">Entrenar sin rutina</button></div>
 <div class="cab"><h2>Mis rutinas</h2></div>${l.length?l.map(r=>`<div class="tarj"><div class="cab"><h3>${esc(r.n)}</h3><button class="ico" data-a="op-rutina" data-id="${r.id}" aria-label="Opciones de ${esc(r.n)}">${ic(IC.pts)}</button></div><p class="sub">${r.ejs.length?nombres(r.ejs):'Sin ejercicios'}</p><div class="dos"><button class="bt" data-a="editar" data-id="${r.id}">Editar</button><button class="bt pri" data-a="empezar" data-id="${r.id}" ${r.ejs.length?'':'disabled'}>Empezar</button></div></div>`).join(''):'<div class="vacio">Todavía no tenés rutinas. Creá una o copiá un ejemplo de abajo.</div>'}
-${ejs('Tus rutinas para copiar',falta(PROPIAS))}${ejs('Otros ejemplos',falta(EJEMPLOS))}<p class="sub" style="margin-top:16px">${GUARDADO[estadoNube]} Versión 6.</p>${filaAvisos()}`}
+${ejs('Tus rutinas para copiar',falta(PROPIAS))}${ejs('Otros ejemplos',falta(EJEMPLOS))}<p class="sub" style="margin-top:16px">${GUARDADO[estadoNube]} Versión 7.</p>${filaAvisos()}`}
 const DESC=[0,30,45,60,75,90,120,150,180,240,300],tDesc=s=>s?reloj(s):'No';
 const selDesc=(x,i)=>`<label class="sub" style="display:flex;align-items:center;gap:8px">Descanso entre series <select data-desc="${i}" id="desc-${i}">${DESC.map(d=>`<option value="${d}" ${d===x.desc?'selected':''}>${tDesc(d)}</option>`).join('')}</select></label>`;
 const completo=x=>x.sets.length>0&&x.sets.every(s=>s.ok);
@@ -141,7 +159,7 @@ function tildar(o,i,j){const x=o.ejs[i],s=x.sets[j],t=ejer(x.e).t;
   if(!s.ok){const a=anterior(x.e)[j];for(const[c]of COL[t])if(s[c]==null&&a?.[c]!=null)s[c]=a[c];const f=t==='t'?'s':t==='c'?'m':'r';if(!s[f]){aviso('Completá '+COL[t].find(c=>c[0]===f)[1]+' antes de marcar la serie');return}}
   s.ok=s.ok?0:1;o.en=i;const fin=completo(x);if(s.ok&&fin)x.ver=0;if(s.ok&&x.desc)o.dd=x.desc;const sig=siguiente(o);guardar(o);
   if(s.ok&&x.desc&&sig)descansar(x.desc);
-  if(capas.at(-1)?.ses){repintar();if(s.ok&&fin&&sig)$(`.capa .eje[data-i="${sig.i}"]`)?.scrollIntoView({block:'start'})}
+  if(capas.at(-1)?.ses){repintar();if(s.ok)pop($(`#capas .eje[data-i="${i}"] `+(fin?'.hecho':`.serie[data-j="${j}"] .tic`)));if(s.ok&&fin&&sig)$(`.capa .eje[data-i="${sig.i}"]`)?.scrollIntoView({block:'start'})}
   if(s.ok&&!sig)aviso('Completaste todos los ejercicios');else if(s.ok&&fin)aviso('Ejercicio completado')}
 // Próxima serie sin marcar: primero la del ejercicio en curso.
 function siguiente(a){const b=i=>{const j=a.ejs[i]?a.ejs[i].sets.findIndex(s=>!s.ok):-1;return j<0?null:{i,j,x:a.ejs[i],s:a.ejs[i].sets[j]}};const p=b(a.en??0);if(p)return p;for(let i=0;i<a.ejs.length;i++){const q=b(i);if(q)return q}return null}
@@ -193,9 +211,9 @@ const crearRut=(n,ejs)=>{const r={id:nuevoId('r'),k:'rut',n,ejs,c:Date.now()};gu
 const editar=id=>abrir(pRutina,{rut:1,id,alCerrar:()=>{const r=D[id];if(r&&!r.del){if(!r.ejs.length&&!r.n.trim())borrar(id);else if(!r.n.trim()){r.n='Rutina sin nombre';guardar(r)}}}});
 const mover=(o,i,d)=>{const [x]=o.ejs.splice(i,1);o.ejs.splice(i+d,0,x);guardar(o)};
 const A={
- ir:e=>{const n=e.dataset.v;if(location.hash.slice(1)===n||(!location.hash&&n===v))return scrollTo(0,0);location.hash=n;v=n;vista();scrollTo(0,0)},
+ ir:e=>{const n=e.dataset.v;if(location.hash.slice(1)===n||(!location.hash&&n===v))return scrollTo(0,0);const a=v;location.hash=n;v=n;cambiar(a,1)},
  cerrar:()=>cerrar(),opcion:e=>{const f=capas.at(-1).ops[+e.dataset.i][1];cerrar();f()},
- tipo:e=>{F.t=e.dataset.t;document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===e));$('#l-comidas').innerHTML=lComidas()},
+ tipo:e=>{F.t=e.dataset.t;document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===e));$('#l-comidas').innerHTML=lComidas();animar($('#l-comidas'),[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],220)},
  comida:e=>abrir(pComida,{c:COMIDAS.find(c=>c.id===e.dataset.id),per:0}),
  per:e=>{const c=capas.at(-1);c.per=Math.min(48,Math.max(1,c.per+ +e.dataset.d));repintar()},
  fav:e=>{const m=meta(),i=e.dataset.id;m.favs=m.favs.includes(i)?m.favs.filter(x=>x!==i):[...m.favs,i];guardar(m,1);repintar()},
@@ -226,8 +244,8 @@ const A={
  descartar:()=>opciones('¿Descartar el entrenamiento?',[['Descartar',()=>{borrar('activa');cerrar()},'rojo']],'Se pierden las series de hoy.'),
  'guardar-ses':()=>{const a=activa(),h=hechas(a),n=$('#n-ses').value.trim()||a.n,limpia=h.map(x=>({e:x.e,sets:x.sets.map(({ok,...s})=>s)})),r=uno(a.rut);
    if(r&&$('#act-rut')?.checked){for(const x of r.ejs){const y=limpia.find(z=>z.e===x.e);if(y)x.sets=x.sets.map((s,j)=>y.sets[j]?{...y.sets[j]}:s).concat(y.sets.slice(x.sets.length).map(s=>({...s})))}guardar(r,1)}
-   guardar({id:nuevoId('h'),k:'ses',n,ini:a.ini,dur:Math.round(capas.at(-1).dur),ejs:limpia},1);borrar('activa');CAL.mes=null;CAL.dia=clave(a.ini);location.hash='calendario';v='calendario';cerrar(capas.length);scrollTo(0,0);aviso('Listo, quedó marcado en el calendario')},
- dia:e=>{CAL.dia=+e.dataset.k;vista()},mes:e=>{const h=new Date(),m=CAL.mes||new Date(h.getFullYear(),h.getMonth(),1);CAL.mes=new Date(m.getFullYear(),m.getMonth()+ +e.dataset.d,1);vista()},
+   guardar({id:nuevoId('h'),k:'ses',n,ini:a.ini,dur:Math.round(capas.at(-1).dur),ejs:limpia},1);borrar('activa');CAL.mes=null;CAL.dia=clave(a.ini);location.hash='calendario';v='calendario';cerrar(capas.length);scrollTo(0,0);animar($(`.dia[data-k="${CAL.dia}"]`),[{transform:'scale(.4)',opacity:0},{transform:'scale(1.2)',opacity:1,offset:.6},{transform:'none'}],420,{delay:200,fill:'backwards'});aviso('Listo, quedó marcado en el calendario')},
+ dia:e=>{CAL.dia=+e.dataset.k;vista();const c=$('.cal').nextElementSibling.nextElementSibling;for(let n=c;n&&!n.matches('.firma');n=n.nextElementSibling)animar(n,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],200)},mes:e=>{const h=new Date(),m=CAL.mes||new Date(h.getFullYear(),h.getMonth(),1);CAL.mes=new Date(m.getFullYear(),m.getMonth()+ +e.dataset.d,1);vista();animar($('.cal'),[{opacity:0,transform:`translateX(${e.dataset.d*44}px)`},{opacity:1,transform:'none'}],240)},
  'pedir-avisos':()=>abrir(pAvisos,{hoja:1}),
  'activar-avisos':async()=>{const p=await Notification.requestPermission();cerrar();aviso(p==='granted'?'Notificaciones activadas':'No se activaron las notificaciones');if(p==='granted')notificar().catch(()=>{})},
  'ver-ses':e=>abrir(pSes,{id:e.dataset.id}),'op-ses':e=>{const id=e.dataset.id;opciones('Entrenamiento',[['Guardar como rutina',()=>{const s=D[id];crearRut(s.n,s.ejs.map(x=>({e:x.e,desc:90,sets:x.sets.map(y=>({...y}))})));aviso('Rutina creada')}],['Borrar del historial',()=>{borrar(id);cerrar()},'rojo']])}
@@ -246,7 +264,7 @@ document.addEventListener('change',e=>{const t=e.target;
   else if(t.dataset.desc!=null){const o=docu();o.ejs[+t.dataset.desc].desc=+t.value;guardar(o)}
   else if(t.id==='dd'){const a=activa();a.dd=+t.value;guardar(a);pintaDesc()}});
 document.addEventListener('focusin',e=>e.target.classList.contains('num')&&e.target.select());
-addEventListener('hashchange',()=>{const a=v;leer();if(a!==v&&!capas.length)vista()});
+addEventListener('hashchange',()=>{const a=v;leer();if(a!==v&&!capas.length)cambiar(a)});
 const inicio=location.hash.slice(1);leer();if(activa()&&['entrenar','hecha','saltar'].includes(inicio)){v='rutinas';history.replaceState(null,'','#rutinas');vista();verSesion();deAviso(inicio)}else vista();
 if(activa())notificar().catch(()=>{});
 if(permiso()==='default'&&!capas.length)abrir(pAvisos,{hoja:1});
